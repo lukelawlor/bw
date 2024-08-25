@@ -37,4 +37,4 @@ set -euo pipefail
       /bin/dash -c -i "/usr/bin/emacs-gtk $@") \
     11< <(getent passwd $UID 65534) \
     12< <(getent group $(id -g) 65534) \
-    13< $HOME/ee/bw/default.bpf
+    13< default.bpf
