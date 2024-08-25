@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+(exec bwrap \
+      --unshare-all \
+      --unshare-user \
+      --unshare-cgroup \
+      --disable-userns \
+      --die-with-parent \
+      --dev /dev \
+      --dev-bind /dev/dri /dev/dri \
+      --dev-bind /dev/snd /dev/snd \
+      --proc /proc \
+      --ro-bind /sys/dev /sys/dev \
+      --ro-bind /sys/devices /sys/devices \
+      --ro-bind /lib /lib \
+      --ro-bind /lib64 /lib64 \
+      --ro-bind /usr/lib /usr/lib \
+      --ro-bind /usr/share /usr/share \
+      --ro-bind /usr/bin/mpv /usr/bin/mpv \
+      --ro-bind /bin/dash /bin/dash \
+      --ro-bind /bin/ls /bin/ls \
+      --ro-bind /etc/alternatives /etc/alternatives \
+      --ro-bind /etc/group /etc/group \
+      --ro-bind /etc/passwd /etc/passwd \
+      --dir /var \
+      --dir /tmp \
+      --dir /run/user/$(id -u) \
+      --dir $HOME \
+      --ro-bind $HOME/.config/mpv $HOME/.config/mpv \
+      --ro-bind /usr/local/ut/v /usr/local/ut/v \
+      --hostname 0 \
+      --clearenv \
+      --setenv PATH "/usr/bin:/bin" \
+      --setenv HOME $HOME \
+      --setenv PS1 "0$ " \
+      --setenv XDG_RUNTIME_DIR "/run/user/`id -u`" \
+      --setenv TERM linux \
+      --seccomp 11 \
+      --chdir /usr/local/ut/v \
+      /bin/dash) \
+    11< mpv.bpf

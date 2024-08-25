@@ -1,0 +1,74 @@
+#+TITLE:  BW README
+#+DATE:   idk bro
+#+AUTHOR: icarus
+#+EMAIL:  caddicarus@gmail.com
+* About
+This directory contains Bash scripts that start Bubblewrap sandboxes.
+
+*Bubblewrap*, invoked with =bwrap=, is an optionally non-SUID program that can create sandboxes. It should be safer to use than *Firejail*, which is always a SUID program.
+
+* Script Overview
+
+| SCRIPT       | PURPOSE           | MUTABLE DIRECTORIES              | NOTES                              |
+|--------------+-------------------+----------------------------------+------------------------------------|
+| b-general    | general use       |                                  |                                    |
+| b-emacs      | use GNU Emacs     | ~/.config/emacs ~/ee             | text mode only, no --new-session   |
+| b-cmus       | use cmus          | ~/.config/cmus                   | uses ALSA                          |
+| b-net        | basic networking  |                                  |                                    |
+| b-links      | use links         | /usr/local/ut/w                  | the w directory is for downloads   |
+| b-links-o    | use links         |                                  | runs offline                       |
+| b-neomutt    | use NeoMutt       | ~/.mutt/f /usr/local/ut/m        | redraw fails with --new-session    |
+| b-neomutt-o  | use NeoMutt       | /usr/local/ut/m                  | runs offline                       |
+| b-newsboat   | use Newsboat      | ~/.newsboat ~/ns /usr/local/ut/n | the ns directory is for saved news |
+| b-newsboat-o | use Newsboat      | ~/.newsboat ~/ns                 | runs offline                       |
+| b-newsboat-d | debug Newsboat    | ~/.newsboat ~/ns /usr/local/ut/n | check /var/log for errors          |
+| b-x          | X Window programs |                                  | needs --share-net, no --hostname   |
+| b-icecat     | use GNU IceCat    | /usr/local/ut/w                  | get icecat from guix               |
+| b-icecat-h   | use GNU IceCat    |                                  | hardened icecat                    |
+| b-firefox    | use firefox-esr   | /usr/local/ut/w                  | prefer icecat over firefox         |
+| b-firefox-h  | use firefox-esr   |                                  | hardened firefox                   |
+| b-zathura    | use zathura       |                                  | bind /etc/fonts to stop errors     |
+| b-mpv        | use mpv           |                                  | --new-session prevents control     |
+| b-mpv-a      | use mpv for audio |                                  | only has audio access              |
+| b-mpv-v      | use mpv for video |                                  | only has video access              |
+| b-ffmpeg     | use ffmpeg        | /usr/local/ut/v                  | untested                           |
+| b-ffmpeg-h   | use ffmpeg        | /usr/local/ut/v                  | untested, hardened ffmpeg          |
+| b-yt-dlp     | use yt-dlp        | /usr/local/ut/v                  | yt-dlp is currently broken         |
+
+* Other File Descriptions
++ default.bpf         :: default Berkeley Packet Filter (BPF) program for use with seccomp
++ fonts.conf          :: configuration file for fontconfig that disables antialiased fonts
++ good.js             :: collection of FireFox user.js settings that I think are good
++ install.sh          :: installs sandboxes to /usr/local/bin and /usr/local/bw
++ mpv.bpf             :: seccomp filter for mpv
++ umatrix.firefox.xpi :: file to install the uMatrix FireFox extension with
++ user.js             :: configuration file for FireFox
+
+* Bubblewrap vs. Firejail Comparison
+
+| FIREJAIL PROFILE OPTION | BUBBLEWRAP EQUIVALENT                |
+|-------------------------+--------------------------------------|
+| seccomp                 | can be done with =--seccomp=         |
+| caps.drop all           | done automatically                   |
+| nonewprivs              | done automatically /I think/         |
+| disable-mnt             | done automatically /I think/         |
+| nosound                 | done automatically /I think/         |
+| dbus-user none          | same as =--unshare-ipc= maybe        |
+| dbus-system none        | same as =--unshare-ipc= maybe        |
+| restrict-namespaces     | same as =--disable-userns= /I think/ |
+
+Below are firejail profile options with _no known bubblewrap equivalent_.
+
++ memory-deny-write-execute
++ apparmor                 
++ nou2f                    
++ protocol x,y,z           
++ tracelog
+  
+* To Do
++ [-] For WWW browsers, only make available select binaries instead of entire =bin= directories
+  + [X] links
+  + [ ] icecat
++ [X] Use =--seccomp=
++ [X] Write all scripts
++ [ ] Find Bubblewrap equivalents for all Firejail profile options

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+(exec bwrap \
+      --unshare-all \
+      --unshare-user \
+      --unshare-cgroup \
+      --disable-userns \
+      --die-with-parent \
+      --new-session \
+      --share-net \
+      --dev /dev \
+      --proc /proc \
+      --ro-bind /lib /lib \
+      --ro-bind /lib64 /lib64 \
+      --ro-bind /usr/lib /usr/lib \
+      --ro-bind /usr/share /usr/share \
+      --ro-bind /usr/bin/zathura /usr/bin/zathura \
+      --ro-bind $HOME/.Xauthority $HOME/.Xauthority \
+      --dir /var \
+      --dir /tmp \
+      --dir /run/user/$(id -u) \
+      --dir $HOME \
+      --ro-bind $HOME/.config/zathura $HOME/.config/zathura \
+      --ro-bind /usr/local/ut/d /usr/local/ut/d \
+      --clearenv \
+      --setenv PATH "/usr/bin" \
+      --setenv HOME $HOME \
+      --setenv PS1 "0$ " \
+      --setenv XDG_RUNTIME_DIR "/run/user/`id -u`" \
+      --setenv DISPLAY $DISPLAY \
+      --seccomp 11 \
+      --file 12 /etc/passwd \
+      --file 13 /etc/group \
+      --file 14 $HOME/.fonts.conf \
+      /usr/bin/zathura /usr/local/ut/d/$1) \
+    11< default.bpf \
+    12< <(getent passwd $UID 65534) \
+    13< <(getent group $(id -g) 65534) \
+    14< fonts.conf

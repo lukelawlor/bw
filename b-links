@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# /usr/local/ut/w is the directory for WWW downloads
+
+set -euo pipefail
+(exec bwrap \
+      --unshare-all \
+      --unshare-user \
+      --unshare-cgroup \
+      --disable-userns \
+      --die-with-parent \
+      --new-session \
+      --share-net \
+      --dev /dev \
+      --proc /proc \
+      --ro-bind /lib /lib \
+      --ro-bind /lib64 /lib64 \
+      --ro-bind /usr/lib /usr/lib \
+      --ro-bind /usr/bin/links /usr/bin/links \
+      --ro-bind /etc/resolv.conf /etc/resolv.conf \
+      --ro-bind /etc/ssl /etc/ssl \
+      --dir /var \
+      --dir /tmp \
+      --dir /run/user/$(id -u) \
+      --dir $HOME \
+      --bind /usr/local/ut/w /usr/local/ut/w \
+      --hostname 0 \
+      --clearenv \
+      --setenv PATH "/usr/bin" \
+      --setenv HOME $HOME \
+      --setenv PS1 "0$ " \
+      --setenv TERM linux \
+      --file 11 /etc/passwd \
+      --file 12 /etc/group \
+      --seccomp 13 \
+      /usr/bin/links) \
+    11< <(getent passwd $UID 65534) \
+    12< <(getent group $(id -g) 65534) \
+    13< default.bpf

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# run newsboat without network access
+
+set -euo pipefail
+(exec bwrap \
+      --unshare-all \
+      --unshare-user \
+      --unshare-cgroup \
+      --disable-userns \
+      --die-with-parent \
+      --new-session \
+      --dev /dev \
+      --proc /proc \
+      --ro-bind /lib /lib \
+      --ro-bind /lib64 /lib64 \
+      --ro-bind /usr/lib /usr/lib \
+      --ro-bind /usr/bin/newsboat /usr/bin/newsboat \
+      --dir /var/log \
+      --dir /tmp \
+      --dir $HOME \
+      --bind $HOME/.newsboat $HOME/.newsboat \
+      --ro-bind $HOME/.newsboat/config $HOME/.newsboat/config \
+      --ro-bind $HOME/.newsboat/urls $HOME/.newsboat/urls \
+      --bind $HOME/ns $HOME/ns \
+      --hostname 0 \
+      --clearenv \
+      --setenv PATH "/usr/bin" \
+      --setenv HOME $HOME \
+      --setenv PS1 "0$ " \
+      --setenv TERM linux \
+      --file 11 /etc/passwd \
+      --file 12 /etc/group \
+      --seccomp 13 \
+      /usr/bin/newsboat) \
+    11< <(getent passwd $UID 65534) \
+    12< <(getent group $(id -g) 65534) \
+    13< /usr/local/bin/default.bpf

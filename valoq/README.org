@@ -1,0 +1,6 @@
+This directory contains files from the git repository located at https://github.com/valoq/bwscripts.
+
+I found the =export_filter.c= program here to be very useful.
+It can be used to generate cBPF programs for seccomp filtering.
+
+The other files in this directory can be used as reference for building sandboxes.

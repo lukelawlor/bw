@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# assumes ALSA is used
+
+set -euo pipefail
+(exec bwrap \
+      --unshare-all \
+      --unshare-user \
+      --unshare-cgroup \
+      --disable-userns \
+      --die-with-parent \
+      --new-session \
+      --dev /dev \
+      --dev-bind /dev/snd /dev/snd \
+      --proc /proc \
+      --ro-bind /bin /bin \
+      --ro-bind /usr /usr \
+      --ro-bind /lib /lib \
+      --ro-bind /lib64 /lib64 \
+      --dir /var \
+      --dir /tmp \
+      --dir /run/user/$(id -u) \
+      --dir $HOME \
+      --dir $HOME/.config \
+      --bind $HOME/.config/cmus $HOME/.config/cmus \
+      --ro-bind $HOME/music $HOME/music \
+      --hostname 0 \
+      --clearenv \
+      --setenv PATH "/usr/bin:/bin" \
+      --setenv HOME $HOME \
+      --setenv PS1 "0$ " \
+      --setenv TERM linux \
+      --file 11 /etc/passwd \
+      --file 12 /etc/group \
+      --seccomp 13 \
+      /usr/bin/cmus) \
+    11< <(getent passwd $UID 65534) \
+    12< <(getent group $(id -g) 65534) \
+    13< default.bpf

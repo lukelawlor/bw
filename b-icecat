@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# icecat should be installed through guix
+# run the following commands to run icecat:
+#   . $HOME/guix.sh
+#   icecat --no-remote --profile $HOME/.mozilla/icecat/default
+# contents of $HOME/guix.sh:
+#   export GUIX_PROFILE="$HOME/.guix-profile"
+#   . "$GUIX_PROFILE/etc/profile"
+
+set -euo pipefail
+(exec bwrap \
+      --unshare-all \
+      --unshare-user \
+      --unshare-cgroup \
+      --disable-userns \
+      --die-with-parent \
+      --new-session \
+      --share-net \
+      --dev /dev \
+      --proc /proc \
+      --ro-bind /bin /bin \
+      --ro-bind /lib /lib \
+      --ro-bind /lib64 /lib64 \
+      --ro-bind /usr/bin /usr/bin \
+      --ro-bind /usr/lib /usr/lib \
+      --ro-bind /usr/share /usr/share \
+      --ro-bind /etc/resolv.conf /etc/resolv.conf \
+      --ro-bind /etc/ssl /etc/ssl \
+      --ro-bind /etc/alternatives /etc/alternatives \
+      --ro-bind /gnu/store /gnu/store \
+      --ro-bind /var/guix /var/guix \
+      --ro-bind $HOME/.guix-profile $HOME/.guix-profile \
+      --ro-bind $HOME/.config/guix $HOME/.config/guix \
+      --dir /tmp \
+      --dir /run/user/$(id -u) \
+      --dir $HOME/.mozilla/icecat/default \
+      --bind /usr/local/ut/w /usr/local/ut/w \
+      --clearenv \
+      --setenv PATH "/usr/bin:/bin" \
+      --setenv HOME $HOME \
+      --setenv PS1 "0$ " \
+      --setenv XDG_RUNTIME_DIR "/run/user/`id -u`" \
+      --setenv DISPLAY $DISPLAY \
+      --seccomp 11 \
+      --file 12 /etc/passwd \
+      --file 13 /etc/group \
+      --file 14 $HOME/guix.sh \
+      --file 15 $HOME/.Xauthority \
+      --file 16 $HOME/.fonts.conf \
+      --file 17 $HOME/.mozilla/icecat/default/user.js \
+      --file 18 $HOME/uMatrix.firefox.xpi \
+      /bin/dash) \
+    11< default.bpf \
+    12< <(getent passwd $UID 65534) \
+    13< <(getent group $(id -g) 65534) \
+    14< $HOME/guix.sh \
+    15< $HOME/.Xauthority \
+    16< fonts.conf \
+    17< user.js \
+    18< umatrix.firefox.xpi
+
+#      --ro-bind $HOME/.cache/guix $HOME/.cache/guix \
