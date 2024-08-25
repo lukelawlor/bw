@@ -13,6 +13,7 @@ This directory contains Bash scripts that start Bubblewrap sandboxes.
 |--------------+-------------------+----------------------------------+------------------------------------|
 | b-general    | general use       |                                  |                                    |
 | b-emacs      | use GNU Emacs     | ~/.config/emacs ~/ee             | text mode only, no --new-session   |
+| b-emacs-x    | use GNU Emacs     | ~/.config/emacs ~/ee             | uses X for graphics                |
 | b-cmus       | use cmus          | ~/.config/cmus                   | uses ALSA                          |
 | b-net        | basic networking  |                                  |                                    |
 | b-links      | use links         | /usr/local/ut/w                  | the w directory is for downloads   |

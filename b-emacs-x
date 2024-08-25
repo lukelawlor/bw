@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# $HOME/ee is the directory for GNU Emacs to edit files in
+
+set -euo pipefail
+(exec bwrap \
+      --unshare-all \
+      --unshare-user \
+      --unshare-cgroup \
+      --disable-userns \
+      --die-with-parent \
+      --new-session \
+      --share-net \
+      --dev /dev \
+      --proc /proc \
+      --ro-bind /bin /bin \
+      --ro-bind /usr /usr \
+      --ro-bind /lib /lib \
+      --ro-bind /lib64 /lib64 \
+      --ro-bind /etc/emacs /etc/emacs \
+      --ro-bind /etc/alternatives /etc/alternatives \
+      --dir /var \
+      --dir /tmp \
+      --dir /run/user/$(id -u) \
+      --dir $HOME/.config \
+      --bind $HOME/.config/emacs $HOME/.config/emacs \
+      --bind $HOME/ee $HOME/ee \
+      --clearenv \
+      --setenv PATH "/usr/bin:/bin" \
+      --setenv HOME $HOME \
+      --setenv PS1 "0$ " \
+      --setenv XDG_RUNTIME_DIR "/run/user/`id -u`" \
+      --setenv TERM linux \
+      --setenv DISPLAY $DISPLAY \
+      --file 11 /etc/passwd \
+      --file 12 /etc/group \
+      --file 13 /etc/fonts/fonts.conf \
+      --seccomp 14 \
+      --chdir $HOME/ee \
+      /usr/bin/emacs-gtk $@) \
+    11< <(getent passwd $UID 65534) \
+    12< <(getent group $(id -g) 65534) \
+    13< fonts.conf \
+    14< default.bpf
