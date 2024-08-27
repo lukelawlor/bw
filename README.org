@@ -38,6 +38,7 @@ This directory contains Bash scripts that start Bubblewrap sandboxes.
 
 * Other File Descriptions
 + default.bpf         :: default Berkeley Packet Filter (BPF) program for use with seccomp
++ dotmg               :: configuration file for the mg editor
 + fonts.conf          :: configuration file for fontconfig that disables antialiased fonts
 + good.js             :: collection of FireFox user.js settings that I think are good
 + install.sh          :: installs sandboxes to /usr/local/bin and /usr/local/bw

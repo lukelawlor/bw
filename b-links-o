@@ -15,6 +15,7 @@ set -euo pipefail
       --ro-bind /usr/lib /usr/lib \
       --ro-bind /usr/bin/links /usr/bin/links \
       --ro-bind /usr/share/doc /usr/share/doc \
+      --ro-bind $HOME/doc $HOME/doc \
       --dir /var \
       --dir /tmp \
       --dir /run/user/$(id -u) \

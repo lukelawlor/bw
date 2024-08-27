@@ -35,10 +35,12 @@ set -euo pipefail
       --setenv HOME $HOME \
       --setenv PS1 "0$ " \
       --setenv TERM linux \
-      --file 11 /etc/passwd \
-      --file 12 /etc/group \
-      --seccomp 13 \
+      --seccomp 11 \
+      --file 12 /etc/passwd \
+      --file 13 /etc/group \
+      --file 14 $HOME/.mg \
       /bin/dash) \
-    11< <(getent passwd $UID 65534) \
-    12< <(getent group $(id -g) 65534) \
-    13< default.bpf
+    11< default.bpf \
+    12< <(getent passwd $UID 65534) \
+    13< <(getent group $(id -g) 65534) \
+    14< dotmg
